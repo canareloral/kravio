@@ -1,12 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kravio: Chargeable Weight Calculator</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kravio: Chargeable Weight Calculator</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; }
+  main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px #0001; }
+  h1 { margin: 0; color: #1d4ed8; }
+  label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+  button { cursor: pointer; border: 0; border-radius: 8px; }
+  #calc { width: 100%; margin-top: 16px; padding: 12px; background: #1d4ed8; color: white; font-size: 16px; }
+  #lang { float: right; padding: 6px 12px; background: #e2e8f0; }
+  #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-radius: 8px; line-height: 1.6; }
+  #result:empty { display: none; }
+  small { display: block; margin-top: 16px; color: #64748b; }
+</style>
 </head>
 <body>
+<main>
+  <button id="lang">LT</button>
   <h1>Kravio</h1>
-  <p>Chargeable Weight Calculator - coming soon.</p>
+  <p data-t="title"></p>
+
+  <label><span data-t="l"></span><input id="l" type="number" min="0" step="any"></label>
+  <label><span data-t="w"></span><input id="w" type="number" min="0" step="any"></label>
+  <label><span data-t="h"></span><input id="h" type="number" min="0" step="any"></label>
+  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any"></label>
+  <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
+  <label><span data-t="mode"></span>
+    <select id="mode">
+      <option value="6000" data-t="air"></option>
+      <option value="5000">DHL Express (÷5000)</option>
+    </select>
+  </label>
+
+  <button id="calc" data-t="calc"></button>
+  <div id="result"></div>
+  <small data-t="note"></small>
+</main>
+
+<script>
+const text = {
+  en: { title: "Chargeable Weight Calculator", l: "Length (cm)", w: "Width (cm)", h: "Height (cm)",
+        kg: "Actual weight of one box (kg)", qty: "Number of boxes", mode: "Shipping type",
+        air: "Air cargo (÷6000)", calc: "Calculate", vol: "Volumetric weight", act: "Actual weight",
+        charge: "Chargeable weight", how: "How?", error: "Please enter positive numbers (whole number of boxes).",
+        note: "Estimate only. Carriers may round up or use a different divisor." },
+  lt: { title: "Apmokestinamojo svorio skaičiuoklė", l: "Ilgis (cm)", w: "Plotis (cm)", h: "Aukštis (cm)",
+        kg: "Vienos dėžės svoris (kg)", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
+        air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", vol: "Tūrinis svoris", act: "Faktinis svoris",
+        charge: "Apmokestinamasis svoris", how: "Kaip gauta?", error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
+        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį." }
+};
+let lang = "en";
+const get = id => document.getElementById(id);
+
+function showText() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = text[lang][el.dataset.t]);
+  get("lang").textContent = lang === "en" ? "LT" : "EN";
+}
+
+function calculate() {
+  const t = text[lang];
+  const [l, w, h, kg, qty] = ["l", "w", "h", "kg", "qty"].map(id => Number(get(id).value));
+  if (!(l > 0 && w > 0 && h > 0 && kg > 0 && qty > 0 && Number.isInteger(qty))) {
+    get("result").textContent = t.error;
+    return;
+  }
+  const divisor = Number(get("mode").value);
+  const vol = l * w * h / divisor * qty;
+  const actual = kg * qty;
+  const charge = Math.max(vol, actual);
+  get("result").innerHTML =
+    `${t.vol}: ${vol.toFixed(2)} kg<br>` +
+    `${t.act}: ${actual.toFixed(2)} kg<br>` +
+    `<strong>${t.charge}: ${charge.toFixed(2)} kg</strong><br>` +
+    `${t.how} ${l} × ${w} × ${h} ÷ ${divisor} × ${qty} = ${vol.toFixed(2)}`;
+}
+
+get("calc").onclick = calculate;
+get("lang").onclick = () => {
+  lang = lang === "en" ? "lt" : "en";
+  showText();
+  if (get("result").textContent) calculate();
+};
+showText();
+</script>
 </body>
 </html>
