@@ -11,20 +11,26 @@
   label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
   input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
   button { cursor: pointer; border: 0; border-radius: 8px; }
-  #calc { width: 100%; margin-top: 16px; padding: 12px; background: #1d4ed8; color: white; font-size: 16px; }
+  .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row label { display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; }
+  #calc { flex: 1; padding: 12px; background: #1d4ed8; color: white; font-size: 16px; }
+  #clear { padding: 12px 16px; background: #e2e8f0; font-size: 16px; }
   #lang, #theme { float: right; padding: 6px 12px; background: #e2e8f0; }
   #theme { margin-right: 8px; }
   #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-radius: 8px; line-height: 1.6; }
   #result:empty { display: none; }
   small { display: block; margin-top: 16px; color: #64748b; }
+  footer { margin-top: 12px; text-align: center; font-size: 14px; }
+  footer a { color: #1d4ed8; text-decoration: none; }
 
   /* Dark mode */
   body.dark { background: #0f172a; color: #e2e8f0; color-scheme: dark; }
   .dark main { background: #1e293b; }
-  .dark h1 { color: #60a5fa; }
+  .dark h1, .dark footer a { color: #60a5fa; }
   .dark input, .dark select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
   .dark #result { background: #0f172a; }
-  .dark #lang, .dark #theme { background: #334155; color: #e2e8f0; }
+  .dark #lang, .dark #theme, .dark #clear { background: #334155; color: #e2e8f0; }
   .dark small { color: #94a3b8; }
 </style>
 </head>
@@ -35,10 +41,12 @@
   <h1>Kravio</h1>
   <p data-t="title"></p>
 
-  <label><span data-t="l"></span><input id="l" type="number" min="0" step="any"></label>
-  <label><span data-t="w"></span><input id="w" type="number" min="0" step="any"></label>
-  <label><span data-t="h"></span><input id="h" type="number" min="0" step="any"></label>
-  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any"></label>
+  <div class="row">
+    <label><span data-t="l"></span><input id="l" type="number" min="0" step="any" data-ex="40"></label>
+    <label><span data-t="w"></span><input id="w" type="number" min="0" step="any" data-ex="30"></label>
+    <label><span data-t="h"></span><input id="h" type="number" min="0" step="any" data-ex="20"></label>
+  </div>
+  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any" data-ex="5"></label>
   <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
   <label><span data-t="mode"></span>
     <select id="mode">
@@ -47,22 +55,34 @@
     </select>
   </label>
 
-  <button id="calc" data-t="calc"></button>
+  <div class="actions">
+    <button id="calc" data-t="calc"></button>
+    <button id="clear" data-t="clear"></button>
+  </div>
   <div id="result"></div>
   <small data-t="note"></small>
+  <footer><a href="https://canareloral.github.io/">Made by Can Arel Oral →</a></footer>
 </main>
 
 <script>
 const text = {
   en: { title: "Chargeable Weight Calculator", l: "Length (cm)", w: "Width (cm)", h: "Height (cm)",
         kg: "Actual weight of one box (kg)", qty: "Number of boxes", mode: "Shipping type",
-        air: "Air cargo (÷6000)", calc: "Calculate", vol: "Volumetric weight", act: "Actual weight",
-        charge: "Chargeable weight", how: "How?", error: "Please enter positive numbers (whole number of boxes).",
+        air: "Air cargo (÷6000)", calc: "Calculate", clear: "Clear", ex: "e.g.",
+        vol: "Volumetric weight", act: "Actual weight", charge: "Chargeable weight", how: "How?",
+        byVol: "Billed by volumetric weight (the box takes up a lot of space).",
+        byAct: "Billed by actual weight (the box is heavy for its size).",
+        same: "Actual and volumetric weight are equal.",
+        error: "Please enter positive numbers (whole number of boxes).",
         note: "Estimate only. Carriers may round up or use a different divisor." },
   lt: { title: "Apmokestinamojo svorio skaičiuoklė", l: "Ilgis (cm)", w: "Plotis (cm)", h: "Aukštis (cm)",
         kg: "Vienos dėžės svoris (kg)", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
-        air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", vol: "Tūrinis svoris", act: "Faktinis svoris",
-        charge: "Apmokestinamasis svoris", how: "Kaip gauta?", error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
+        air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", clear: "Išvalyti", ex: "pvz.",
+        vol: "Tūrinis svoris", act: "Faktinis svoris", charge: "Apmokestinamasis svoris", how: "Kaip gauta?",
+        byVol: "Apmokestinama pagal tūrinį svorį (dėžė užima daug vietos).",
+        byAct: "Apmokestinama pagal faktinį svorį (dėžė sunki pagal savo dydį).",
+        same: "Faktinis ir tūrinis svoris lygūs.",
+        error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
         note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį." }
 };
 let lang = "en";
@@ -71,6 +91,7 @@ const get = id => document.getElementById(id);
 function showText() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = text[lang][el.dataset.t]);
+  document.querySelectorAll("[data-ex]").forEach(el => el.placeholder = `${text[lang].ex} ${el.dataset.ex}`);
   get("lang").textContent = lang === "en" ? "LT" : "EN";
 }
 
@@ -85,14 +106,22 @@ function calculate() {
   const vol = l * w * h / divisor * qty;
   const actual = kg * qty;
   const charge = Math.max(vol, actual);
+  const reason = vol > actual ? t.byVol : actual > vol ? t.byAct : t.same;
   get("result").innerHTML =
     `${t.vol}: ${vol.toFixed(2)} kg<br>` +
     `${t.act}: ${actual.toFixed(2)} kg<br>` +
     `<strong>${t.charge}: ${charge.toFixed(2)} kg</strong><br>` +
+    `<em>${reason}</em><br>` +
     `${t.how} ${l} × ${w} × ${h} ÷ ${divisor} × ${qty} = ${vol.toFixed(2)}`;
 }
 
 get("calc").onclick = calculate;
+get("clear").onclick = () => {
+  ["l", "w", "h", "kg"].forEach(id => get(id).value = "");
+  get("qty").value = 1;
+  get("result").textContent = "";
+  get("l").focus();
+};
 get("lang").onclick = () => {
   lang = lang === "en" ? "lt" : "en";
   showText();
