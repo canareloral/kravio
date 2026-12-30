@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kravio — Chargeable Weight Calculator for Air &amp; Express Cargo</title>
-<meta name="description" content="Free chargeable weight calculator for air cargo and DHL Express. Calculate volumetric weight in seconds. English and Lithuanian.">
+<meta name="description" content="Free chargeable weight calculator for air cargo and DHL Express. Calculate volumetric weight in cm/kg or in/lb. English and Lithuanian.">
 <link rel="canonical" href="https://canareloral.github.io/kravio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kravio — Chargeable Weight Calculator">
@@ -12,13 +12,13 @@
 <meta property="og:url" content="https://canareloral.github.io/kravio/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d4ed8'/><text x='32' y='46' font-size='42' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'>K</text></svg>">
 <style>
-  body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; min-height: 100vh; box-sizing: border-box; }
-  main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; border-top: 4px solid #1d4ed8; box-shadow: 0 10px 30px #0002; }
+  body { font-family: system-ui, sans-serif; background: radial-gradient(circle at 50% 20%, #3b82f640, transparent 55%), #f1f5f9; color: #0f172a; margin: 0; padding: 16px; min-height: 100vh; box-sizing: border-box; }
+  main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; border-top: 4px solid #1d4ed8; box-shadow: 0 10px 40px #1d4ed826; }
   h1 { margin: 0; color: #1d4ed8; }
   .badge { font-size: 12px; vertical-align: middle; border: 1px solid; border-radius: 6px; padding: 2px 6px; }
   label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
   input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
   button { cursor: pointer; border: 0; border-radius: 8px; transition: filter .15s, transform .15s; }
   button:hover { filter: brightness(1.12); }
   button:active { transform: scale(.97); }
@@ -32,17 +32,21 @@
   #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-left: 4px solid #1d4ed8; border-radius: 8px; line-height: 1.6; }
   #result:empty { display: none; }
   #copy { display: block; margin-top: 8px; padding: 6px 12px; background: #1d4ed8; color: white; }
+  details { margin-top: 16px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { white-space: pre-line; line-height: 1.6; margin: 8px 0 0; }
   small, .about { display: block; margin-top: 16px; color: #64748b; }
   .about { font-size: 14px; line-height: 1.5; }
   footer { margin-top: 12px; text-align: center; font-size: 14px; }
   footer a { color: #1d4ed8; }
 
   /* Dark mode */
-  body.dark { background: #0f172a; color: #e2e8f0; color-scheme: dark; }
+  body.dark { background: radial-gradient(circle at 50% 20%, #3b82f633, transparent 55%), #0f172a; color: #e2e8f0; color-scheme: dark; }
   .dark main { background: #1e293b; }
   .dark h1, .dark footer a { color: #60a5fa; }
   .dark input, .dark select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
   .dark #result { background: #0f172a; }
+  .dark details { border-color: #475569; }
   .dark #lang, .dark #theme, .dark #clear { background: #334155; color: #e2e8f0; }
   .dark small, .dark .about { color: #94a3b8; }
 </style>
@@ -54,17 +58,23 @@
   <h1>Kravio <span class="badge">BETA</span></h1>
   <p data-t="title">Chargeable Weight Calculator</p>
 
+  <label><span data-t="units"></span>
+    <select id="units">
+      <option value="metric">cm / kg</option>
+      <option value="imperial">in / lb</option>
+    </select>
+  </label>
   <div class="row">
-    <label><span data-t="l"></span><input id="l" type="number" min="0" step="any" data-ex="40"></label>
-    <label><span data-t="w"></span><input id="w" type="number" min="0" step="any" data-ex="30"></label>
-    <label><span data-t="h"></span><input id="h" type="number" min="0" step="any" data-ex="20"></label>
+    <label><span data-t="l"></span><input id="l" type="number" min="0" step="any"></label>
+    <label><span data-t="w"></span><input id="w" type="number" min="0" step="any"></label>
+    <label><span data-t="h"></span><input id="h" type="number" min="0" step="any"></label>
   </div>
-  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any" data-ex="5"></label>
+  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any"></label>
   <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
   <label><span data-t="mode"></span>
     <select id="mode">
-      <option value="6000" data-t="air"></option>
-      <option value="5000">DHL Express (÷5000)</option>
+      <option value="air"></option>
+      <option value="dhl"></option>
     </select>
   </label>
 
@@ -73,6 +83,10 @@
     <button id="clear" data-t="clear"></button>
   </div>
   <div id="result" aria-live="polite"></div>
+  <details>
+    <summary data-t="helpTitle">How is chargeable weight calculated?</summary>
+    <p data-t="help"></p>
+  </details>
   <small data-t="note"></small>
   <p class="about" data-t="about">Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.</p>
   <footer><a href="https://canareloral.github.io/">Made by Can Arel Oral →</a></footer>
@@ -80,9 +94,9 @@
 
 <script>
 const text = {
-  en: { title: "Chargeable Weight Calculator", l: "Length (cm)", w: "Width (cm)", h: "Height (cm)",
-        kg: "Actual weight of one box (kg)", qty: "Number of boxes", mode: "Shipping type",
-        air: "Air cargo (÷6000)", calc: "Calculate", clear: "Clear", ex: "e.g.",
+  en: { title: "Chargeable Weight Calculator", units: "Units", l: "Length", w: "Width", h: "Height",
+        kg: "Actual weight of one box", qty: "Number of boxes", mode: "Shipping type",
+        air: "Air cargo", calc: "Calculate", clear: "Clear", ex: "e.g.",
         vol: "Volumetric weight", act: "Actual weight", charge: "Chargeable weight", how: "How?",
         byVol: "Billed by volumetric weight (the box takes up a lot of space).",
         byAct: "Billed by actual weight (the box is heavy for its size).",
@@ -90,11 +104,13 @@ const text = {
         error: "Please enter positive numbers (whole number of boxes).",
         note: "Estimate only. Carriers may round up or use a different divisor.",
         about: "Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.",
+        helpTitle: "How is chargeable weight calculated?",
+        help: "1. Volumetric weight = length × width × height ÷ divisor\n2. Compare it with the actual weight\n3. The higher one is the chargeable weight\n\nDivisors (cm/kg): air 6000, DHL Express 5000\nDivisors (in/lb): air 166, DHL Express 139",
         copy: "Copy result", copied: "Copied!", failed: "Copy failed",
         langLabel: "LT, switch to Lithuanian", toDark: "Switch to dark mode", toLight: "Switch to light mode" },
-  lt: { title: "Apmokestinamojo svorio skaičiuoklė", l: "Ilgis (cm)", w: "Plotis (cm)", h: "Aukštis (cm)",
-        kg: "Vienos dėžės svoris (kg)", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
-        air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", clear: "Išvalyti", ex: "pvz.",
+  lt: { title: "Apmokestinamojo svorio skaičiuoklė", units: "Matavimo vienetai", l: "Ilgis", w: "Plotis", h: "Aukštis",
+        kg: "Vienos dėžės svoris", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
+        air: "Oro krovinys", calc: "Skaičiuoti", clear: "Išvalyti", ex: "pvz.",
         vol: "Tūrinis svoris", act: "Faktinis svoris", charge: "Apmokestinamasis svoris", how: "Kaip gauta?",
         byVol: "Apmokestinama pagal tūrinį svorį (dėžė užima daug vietos).",
         byAct: "Apmokestinama pagal faktinį svorį (dėžė sunki pagal savo dydį).",
@@ -102,8 +118,14 @@ const text = {
         error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
         note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį.",
         about: "Kravio – nemokama apmokestinamojo svorio skaičiuoklė studentams ir smulkiajam verslui. Ji palygina dėžių faktinį ir tūrinį svorį oro kroviniams ir DHL Express siuntoms.",
+        helpTitle: "Kaip apskaičiuojamas apmokestinamasis svoris?",
+        help: "1. Tūrinis svoris = ilgis × plotis × aukštis ÷ daliklis\n2. Palyginkite su faktiniu svoriu\n3. Didesnis yra apmokestinamasis svoris\n\nDalikliai (cm/kg): oro 6000, DHL Express 5000\nDalikliai (in/lb): oro 166, DHL Express 139",
         copy: "Kopijuoti rezultatą", copied: "Nukopijuota!", failed: "Nepavyko nukopijuoti",
         langLabel: "EN, perjungti į anglų kalbą", toDark: "Įjungti tamsų režimą", toLight: "Įjungti šviesų režimą" }
+};
+const systems = {
+  metric: { size: "cm", weight: "kg", air: 6000, dhl: 5000, ex: { l: 40, w: 30, h: 20, kg: 5 } },
+  imperial: { size: "in", weight: "lb", air: 166, dhl: 139, ex: { l: 16, w: 12, h: 8, kg: 11 } }
 };
 let lang = "en";
 const get = id => document.getElementById(id);
@@ -119,34 +141,44 @@ function showTheme() {
 }
 
 function showText() {
+  const t = text[lang];
+  const s = systems[get("units").value];
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = text[lang][el.dataset.t]);
-  document.querySelectorAll("[data-ex]").forEach(el => el.placeholder = `${text[lang].ex} ${el.dataset.ex}`);
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
+  ["l", "w", "h", "kg"].forEach(id => {
+    const unit = id === "kg" ? s.weight : s.size;
+    document.querySelector(`[data-t="${id}"]`).textContent = `${t[id]} (${unit})`;
+    get(id).placeholder = `${t.ex} ${s.ex[id]}`;
+  });
+  get("mode").options[0].textContent = `${t.air} (÷${s.air})`;
+  get("mode").options[1].textContent = `DHL Express (÷${s.dhl})`;
   get("lang").textContent = lang === "en" ? "LT" : "EN";
-  get("lang").setAttribute("aria-label", text[lang].langLabel);
+  get("lang").setAttribute("aria-label", t.langLabel);
   showTheme();
 }
 
 function calculate() {
   const t = text[lang];
+  const s = systems[get("units").value];
   const [l, w, h, kg, qty] = ["l", "w", "h", "kg", "qty"].map(id => Number(get(id).value));
   if (!(l > 0 && w > 0 && h > 0 && kg > 0 && qty > 0 && Number.isInteger(qty))) {
     get("result").textContent = t.error;
     return;
   }
-  const divisor = Number(get("mode").value);
+  const divisor = s[get("mode").value];
   const vol = l * w * h / divisor * qty;
   const actual = kg * qty;
   const charge = Math.max(vol, actual);
   const reason = vol > actual ? t.byVol : actual > vol ? t.byAct : t.same;
+  const unit = s.weight;
   const summary =
-    `${t.act}: ${actual.toFixed(2)} kg\n` +
-    `${t.vol}: ${vol.toFixed(2)} kg\n` +
-    `${t.charge}: ${charge.toFixed(2)} kg`;
+    `${t.act}: ${actual.toFixed(2)} ${unit}\n` +
+    `${t.vol}: ${vol.toFixed(2)} ${unit}\n` +
+    `${t.charge}: ${charge.toFixed(2)} ${unit}`;
   get("result").innerHTML =
-    `${t.vol}: ${vol.toFixed(2)} kg<br>` +
-    `${t.act}: ${actual.toFixed(2)} kg<br>` +
-    `<strong>${t.charge}: ${charge.toFixed(2)} kg</strong><br>` +
+    `${t.vol}: ${vol.toFixed(2)} ${unit}<br>` +
+    `${t.act}: ${actual.toFixed(2)} ${unit}<br>` +
+    `<strong>${t.charge}: ${charge.toFixed(2)} ${unit}</strong><br>` +
     `<em>${reason}</em><br>` +
     `${t.how} ${l} × ${w} × ${h} ÷ ${divisor} × ${qty} = ${vol.toFixed(2)}` +
     `<button id="copy">${t.copy}</button>`;
@@ -162,13 +194,16 @@ function calculate() {
   };
 }
 
-get("calc").onclick = calculate;
-get("clear").onclick = () => {
+function reset() {
   ["l", "w", "h", "kg"].forEach(id => get(id).value = "");
   get("qty").value = 1;
   get("result").textContent = "";
-  get("l").focus();
-};
+}
+
+get("calc").onclick = calculate;
+get("clear").onclick = () => { reset(); get("l").focus(); };
+get("units").onchange = () => { reset(); showText(); };
+get("mode").onchange = () => { if (get("result").textContent) calculate(); };
 get("lang").onclick = () => {
   lang = lang === "en" ? "lt" : "en";
   showText();
