@@ -3,11 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kravio: Chargeable Weight Calculator</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d4ed8'/><text x='32' y='46' font-size='42' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'>K</text></svg>">
+<title>Kravio — Chargeable Weight Calculator for Air &amp; Express Cargo</title>
+<meta name="description" content="Free chargeable weight calculator for air cargo and DHL Express. Calculate volumetric weight in seconds. English and Lithuanian.">
+<link rel="canonical" href="https://canareloral.github.io/kravio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kravio — Chargeable Weight Calculator">
+<meta property="og:description" content="Free volumetric and chargeable weight calculator for air cargo and DHL Express.">
+<meta property="og:url" content="https://canareloral.github.io/kravio/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d4ed8'/><text x='32' y='46' font-size='42' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'>K</text></svg>">
 <style>
   body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; min-height: 100vh; box-sizing: border-box; }
   main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px #0001; }
   h1 { margin: 0; color: #1d4ed8; }
+  .badge { font-size: 12px; vertical-align: middle; border: 1px solid; border-radius: 6px; padding: 2px 6px; }
   label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
   input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
   button { cursor: pointer; border: 0; border-radius: 8px; }
@@ -20,7 +28,8 @@
   #theme { margin-right: 8px; }
   #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-radius: 8px; line-height: 1.6; }
   #result:empty { display: none; }
-  small { display: block; margin-top: 16px; color: #64748b; }
+  small, .about { display: block; margin-top: 16px; color: #64748b; }
+  .about { font-size: 14px; line-height: 1.5; }
   footer { margin-top: 12px; text-align: center; font-size: 14px; }
   footer a { color: #1d4ed8; text-decoration: none; }
 
@@ -31,15 +40,15 @@
   .dark input, .dark select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
   .dark #result { background: #0f172a; }
   .dark #lang, .dark #theme, .dark #clear { background: #334155; color: #e2e8f0; }
-  .dark small { color: #94a3b8; }
+  .dark small, .dark .about { color: #94a3b8; }
 </style>
 </head>
 <body>
 <main>
   <button id="lang">LT</button>
   <button id="theme">🌙</button>
- <h1>Kravio <span style="font-size:12px; vertical-align:middle; border:1px solid; border-radius:6px; padding:2px 6px;">BETA</span></h1>
-  <p data-t="title"></p>
+  <h1>Kravio <span class="badge">BETA</span></h1>
+  <p data-t="title">Chargeable Weight Calculator</p>
 
   <div class="row">
     <label><span data-t="l"></span><input id="l" type="number" min="0" step="any" data-ex="40"></label>
@@ -61,6 +70,7 @@
   </div>
   <div id="result"></div>
   <small data-t="note"></small>
+  <p class="about" data-t="about">Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.</p>
   <footer><a href="https://canareloral.github.io/">Made by Can Arel Oral →</a></footer>
 </main>
 
@@ -74,7 +84,8 @@ const text = {
         byAct: "Billed by actual weight (the box is heavy for its size).",
         same: "Actual and volumetric weight are equal.",
         error: "Please enter positive numbers (whole number of boxes).",
-        note: "Estimate only. Carriers may round up or use a different divisor." },
+        note: "Estimate only. Carriers may round up or use a different divisor.",
+        about: "Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express." },
   lt: { title: "Apmokestinamojo svorio skaičiuoklė", l: "Ilgis (cm)", w: "Plotis (cm)", h: "Aukštis (cm)",
         kg: "Vienos dėžės svoris (kg)", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
         air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", clear: "Išvalyti", ex: "pvz.",
@@ -83,7 +94,8 @@ const text = {
         byAct: "Apmokestinama pagal faktinį svorį (dėžė sunki pagal savo dydį).",
         same: "Faktinis ir tūrinis svoris lygūs.",
         error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
-        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį." }
+        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį.",
+        about: "Kravio – nemokama apmokestinamojo svorio skaičiuoklė studentams ir smulkiajam verslui. Ji palygina dėžių faktinį ir tūrinį svorį oro kroviniams ir DHL Express siuntoms." }
 };
 let lang = "en";
 const get = id => document.getElementById(id);
