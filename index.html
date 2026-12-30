@@ -13,148 +13,23 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d4ed8'/><text x='32' y='46' font-size='42' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'>K</text></svg>">
 <style>
   body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; min-height: 100vh; box-sizing: border-box; }
-  main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px #0001; }
+  main { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; border-top: 4px solid #1d4ed8; box-shadow: 0 10px 30px #0002; }
   h1 { margin: 0; color: #1d4ed8; }
   .badge { font-size: 12px; vertical-align: middle; border: 1px solid; border-radius: 6px; padding: 2px 6px; }
   label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
   input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
-  button { cursor: pointer; border: 0; border-radius: 8px; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  button { cursor: pointer; border: 0; border-radius: 8px; transition: filter .15s, transform .15s; }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: scale(.97); }
   .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .row label { display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; }
   .actions { display: flex; gap: 8px; margin-top: 16px; }
-  #calc { flex: 1; padding: 12px; background: #1d4ed8; color: white; font-size: 16px; }
+  #calc { flex: 1; padding: 12px; background: #1d4ed8; color: white; font-size: 16px; font-weight: 600; }
   #clear { padding: 12px 16px; background: #e2e8f0; font-size: 16px; }
   #lang, #theme { float: right; padding: 6px 12px; background: #e2e8f0; }
   #theme { margin-right: 8px; }
-  #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-radius: 8px; line-height: 1.6; }
+  #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-left: 4px solid #1d4ed8; border-radius: 8px; line-height: 1.6; }
   #result:empty { display: none; }
-  small, .about { display: block; margin-top: 16px; color: #64748b; }
-  .about { font-size: 14px; line-height: 1.5; }
-  footer { margin-top: 12px; text-align: center; font-size: 14px; }
-  footer a { color: #1d4ed8; text-decoration: none; }
-
-  /* Dark mode */
-  body.dark { background: #0f172a; color: #e2e8f0; color-scheme: dark; }
-  .dark main { background: #1e293b; }
-  .dark h1, .dark footer a { color: #60a5fa; }
-  .dark input, .dark select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
-  .dark #result { background: #0f172a; }
-  .dark #lang, .dark #theme, .dark #clear { background: #334155; color: #e2e8f0; }
-  .dark small, .dark .about { color: #94a3b8; }
-</style>
-</head>
-<body>
-<main>
-  <button id="lang">LT</button>
-  <button id="theme">🌙</button>
-  <h1>Kravio <span class="badge">BETA</span></h1>
-  <p data-t="title">Chargeable Weight Calculator</p>
-
-  <div class="row">
-    <label><span data-t="l"></span><input id="l" type="number" min="0" step="any" data-ex="40"></label>
-    <label><span data-t="w"></span><input id="w" type="number" min="0" step="any" data-ex="30"></label>
-    <label><span data-t="h"></span><input id="h" type="number" min="0" step="any" data-ex="20"></label>
-  </div>
-  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any" data-ex="5"></label>
-  <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
-  <label><span data-t="mode"></span>
-    <select id="mode">
-      <option value="6000" data-t="air"></option>
-      <option value="5000">DHL Express (÷5000)</option>
-    </select>
-  </label>
-
-  <div class="actions">
-    <button id="calc" data-t="calc"></button>
-    <button id="clear" data-t="clear"></button>
-  </div>
-  <div id="result"></div>
-  <small data-t="note"></small>
-  <p class="about" data-t="about">Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.</p>
-  <footer><a href="https://canareloral.github.io/">Made by Can Arel Oral →</a></footer>
-</main>
-
-<script>
-const text = {
-  en: { title: "Chargeable Weight Calculator", l: "Length (cm)", w: "Width (cm)", h: "Height (cm)",
-        kg: "Actual weight of one box (kg)", qty: "Number of boxes", mode: "Shipping type",
-        air: "Air cargo (÷6000)", calc: "Calculate", clear: "Clear", ex: "e.g.",
-        vol: "Volumetric weight", act: "Actual weight", charge: "Chargeable weight", how: "How?",
-        byVol: "Billed by volumetric weight (the box takes up a lot of space).",
-        byAct: "Billed by actual weight (the box is heavy for its size).",
-        same: "Actual and volumetric weight are equal.",
-        error: "Please enter positive numbers (whole number of boxes).",
-        note: "Estimate only. Carriers may round up or use a different divisor.",
-        about: "Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express." },
-  lt: { title: "Apmokestinamojo svorio skaičiuoklė", l: "Ilgis (cm)", w: "Plotis (cm)", h: "Aukštis (cm)",
-        kg: "Vienos dėžės svoris (kg)", qty: "Dėžių skaičius", mode: "Gabenimo būdas",
-        air: "Oro krovinys (÷6000)", calc: "Skaičiuoti", clear: "Išvalyti", ex: "pvz.",
-        vol: "Tūrinis svoris", act: "Faktinis svoris", charge: "Apmokestinamasis svoris", how: "Kaip gauta?",
-        byVol: "Apmokestinama pagal tūrinį svorį (dėžė užima daug vietos).",
-        byAct: "Apmokestinama pagal faktinį svorį (dėžė sunki pagal savo dydį).",
-        same: "Faktinis ir tūrinis svoris lygūs.",
-        error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
-        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį.",
-        about: "Kravio – nemokama apmokestinamojo svorio skaičiuoklė studentams ir smulkiajam verslui. Ji palygina dėžių faktinį ir tūrinį svorį oro kroviniams ir DHL Express siuntoms." }
-};
-let lang = "en";
-const get = id => document.getElementById(id);
-
-function showText() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = text[lang][el.dataset.t]);
-  document.querySelectorAll("[data-ex]").forEach(el => el.placeholder = `${text[lang].ex} ${el.dataset.ex}`);
-  get("lang").textContent = lang === "en" ? "LT" : "EN";
-}
-
-function calculate() {
-  const t = text[lang];
-  const [l, w, h, kg, qty] = ["l", "w", "h", "kg", "qty"].map(id => Number(get(id).value));
-  if (!(l > 0 && w > 0 && h > 0 && kg > 0 && qty > 0 && Number.isInteger(qty))) {
-    get("result").textContent = t.error;
-    return;
-  }
-  const divisor = Number(get("mode").value);
-  const vol = l * w * h / divisor * qty;
-  const actual = kg * qty;
-  const charge = Math.max(vol, actual);
-  const reason = vol > actual ? t.byVol : actual > vol ? t.byAct : t.same;
-  get("result").innerHTML =
-    `${t.vol}: ${vol.toFixed(2)} kg<br>` +
-    `${t.act}: ${actual.toFixed(2)} kg<br>` +
-    `<strong>${t.charge}: ${charge.toFixed(2)} kg</strong><br>` +
-    `<em>${reason}</em><br>` +
-    `${t.how} ${l} × ${w} × ${h} ÷ ${divisor} × ${qty} = ${vol.toFixed(2)}`;
-}
-
-get("calc").onclick = calculate;
-get("clear").onclick = () => {
-  ["l", "w", "h", "kg"].forEach(id => get(id).value = "");
-  get("qty").value = 1;
-  get("result").textContent = "";
-  get("l").focus();
-};
-get("lang").onclick = () => {
-  lang = lang === "en" ? "lt" : "en";
-  showText();
-  if (get("result").textContent) calculate();
-};
-showText();
-
-// Dark mode
-let dark = matchMedia("(prefers-color-scheme: dark)").matches;
-try { const saved = localStorage.getItem("theme"); if (saved) dark = saved === "dark"; } catch {}
-
-function showTheme() {
-  document.body.classList.toggle("dark", dark);
-  get("theme").textContent = dark ? "☀️" : "🌙";
-}
-get("theme").onclick = () => {
-  dark = !dark;
-  try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
-  showTheme();
-};
-showTheme();
-</script>
-</body>
-</html>
+  #copy { display: block; margin-top: 8px; padding: 6px 12px; background: #1d4ed8; color: white; }
+  small, .about { display: block; margin-top: 16px;
