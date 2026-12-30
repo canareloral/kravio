@@ -31,14 +31,24 @@
   #theme { margin-right: 8px; }
   #result { margin-top: 16px; padding: 12px; background: #eff6ff; border-left: 4px solid #1d4ed8; border-radius: 8px; line-height: 1.6; }
   #result:empty { display: none; }
+  #result strong { font-size: 20px; }
   #copy { display: block; margin-top: 8px; padding: 6px 12px; background: #1d4ed8; color: white; }
   details { margin-top: 16px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
   summary { cursor: pointer; font-weight: 600; }
   details p { white-space: pre-line; line-height: 1.6; margin: 8px 0 0; }
   small, .about { display: block; margin-top: 16px; color: #64748b; }
   .about { font-size: 14px; line-height: 1.5; }
-  footer { margin-top: 12px; text-align: center; font-size: 14px; }
+  footer { margin-top: 16px; text-align: center; font-size: 14px; }
   footer a { color: #1d4ed8; }
+
+  /* Computer: two columns */
+  @media (min-width: 820px) {
+    main { max-width: 860px; padding: 32px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    #result { margin-top: 12px; }
+    #result:empty { display: block; min-height: 180px; }
+    #result:empty::before { content: attr(data-empty); display: block; padding-top: 72px; text-align: center; color: #64748b; }
+  }
 
   /* Dark mode */
   body.dark { background: radial-gradient(circle at 50% 20%, #3b82f633, transparent 55%), #0f172a; color: #e2e8f0; color-scheme: dark; }
@@ -48,7 +58,7 @@
   .dark #result { background: #0f172a; }
   .dark details { border-color: #475569; }
   .dark #lang, .dark #theme, .dark #clear { background: #334155; color: #e2e8f0; }
-  .dark small, .dark .about { color: #94a3b8; }
+  .dark small, .dark .about, .dark #result:empty::before { color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -58,37 +68,43 @@
   <h1>Kravio <span class="badge">BETA</span></h1>
   <p data-t="title">Chargeable Weight Calculator</p>
 
-  <label><span data-t="units"></span>
-    <select id="units">
-      <option value="metric">cm / kg</option>
-      <option value="imperial">in / lb</option>
-    </select>
-  </label>
-  <div class="row">
-    <label><span data-t="l"></span><input id="l" type="number" min="0" step="any"></label>
-    <label><span data-t="w"></span><input id="w" type="number" min="0" step="any"></label>
-    <label><span data-t="h"></span><input id="h" type="number" min="0" step="any"></label>
-  </div>
-  <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any"></label>
-  <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
-  <label><span data-t="mode"></span>
-    <select id="mode">
-      <option value="air"></option>
-      <option value="dhl"></option>
-    </select>
-  </label>
+  <div class="grid">
+    <div>
+      <label><span data-t="units"></span>
+        <select id="units">
+          <option value="metric">cm / kg</option>
+          <option value="imperial">in / lb</option>
+        </select>
+      </label>
+      <div class="row">
+        <label><span data-t="l"></span><input id="l" type="number" min="0" step="any"></label>
+        <label><span data-t="w"></span><input id="w" type="number" min="0" step="any"></label>
+        <label><span data-t="h"></span><input id="h" type="number" min="0" step="any"></label>
+      </div>
+      <label><span data-t="kg"></span><input id="kg" type="number" min="0" step="any"></label>
+      <label><span data-t="qty"></span><input id="qty" type="number" min="1" step="1" value="1"></label>
+      <label><span data-t="mode"></span>
+        <select id="mode">
+          <option value="air"></option>
+          <option value="dhl"></option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="calc" data-t="calc"></button>
+        <button id="clear" data-t="clear"></button>
+      </div>
+    </div>
 
-  <div class="actions">
-    <button id="calc" data-t="calc"></button>
-    <button id="clear" data-t="clear"></button>
+    <div>
+      <div id="result" aria-live="polite"></div>
+      <details>
+        <summary data-t="helpTitle">How is chargeable weight calculated?</summary>
+        <p data-t="help"></p>
+      </details>
+      <small data-t="note"></small>
+      <p class="about" data-t="about">Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.</p>
+    </div>
   </div>
-  <div id="result" aria-live="polite"></div>
-  <details>
-    <summary data-t="helpTitle">How is chargeable weight calculated?</summary>
-    <p data-t="help"></p>
-  </details>
-  <small data-t="note"></small>
-  <p class="about" data-t="about">Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.</p>
   <footer><a href="https://canareloral.github.io/">Made by Can Arel Oral →</a></footer>
 </main>
 
@@ -102,6 +118,7 @@ const text = {
         byAct: "Billed by actual weight (the box is heavy for its size).",
         same: "Actual and volumetric weight are equal.",
         error: "Please enter positive numbers (whole number of boxes).",
+        empty: "Your result will appear here.",
         note: "Estimate only. Carriers may round up or use a different divisor.",
         about: "Kravio is a free chargeable weight calculator for students and small businesses. It compares the actual and volumetric weight of your boxes for air cargo and DHL Express.",
         helpTitle: "How is chargeable weight calculated?",
@@ -116,6 +133,7 @@ const text = {
         byAct: "Apmokestinama pagal faktinį svorį (dėžė sunki pagal savo dydį).",
         same: "Faktinis ir tūrinis svoris lygūs.",
         error: "Įveskite teigiamus skaičius (sveiką dėžių skaičių).",
+        empty: "Rezultatas bus rodomas čia.",
         note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti arba taikyti kitą daliklį.",
         about: "Kravio – nemokama apmokestinamojo svorio skaičiuoklė studentams ir smulkiajam verslui. Ji palygina dėžių faktinį ir tūrinį svorį oro kroviniams ir DHL Express siuntoms.",
         helpTitle: "Kaip apskaičiuojamas apmokestinamasis svoris?",
@@ -152,6 +170,7 @@ function showText() {
   });
   get("mode").options[0].textContent = `${t.air} (÷${s.air})`;
   get("mode").options[1].textContent = `DHL Express (÷${s.dhl})`;
+  get("result").dataset.empty = t.empty;
   get("lang").textContent = lang === "en" ? "LT" : "EN";
   get("lang").setAttribute("aria-label", t.langLabel);
   showTheme();
