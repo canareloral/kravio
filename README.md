@@ -9,6 +9,7 @@ A simple chargeable weight calculator for students and small businesses.
 - Volumetric and chargeable weight
 - Air cargo (÷6000) and DHL Express (÷5000)
 - English and Lithuanian
+- Metric (cm/kg) and imperial (in/lb) units
 
 ## Formula
 
