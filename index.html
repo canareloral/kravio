@@ -42,7 +42,9 @@
   footer a { color: #1d4ed8; }
 
   /* Computer: two columns */
-  @media (min-width: 820px) {
+  @media (min-width: 820px) { 
+        body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+    main { width: 100%; box-sizing: border-box; }
     main { max-width: 860px; padding: 32px; }
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
     #result { margin-top: 12px; }
