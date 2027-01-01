@@ -17,8 +17,8 @@ A simple, minimalist chargeable weight calculator for students and small busines
 
 ## Formulas
 
-- **Air cargo:** `L × W × H (cm) ÷ 6000` — total volumetric weight of the shipment is compared with total actual weight; the higher value is billed.
-- **DHL Express:** `L × W × H (cm) ÷ 5000` — compared box by box, then summed.
+- **Air cargo:** `L × W × H (cm) ÷ 6000`  total volumetric weight of the shipment is compared with total actual weight; the higher value is billed.
+- **DHL Express:** `L × W × H (cm) ÷ 5000`  compared box by box, then summed.
 - **Sea LCL:** Volume in `m³ (CBM)` is compared with weight in metric tonnes (`1000 kg = 1 tonne`). The higher value is the revenue ton (**W/M**).
 - **Imperial divisors (`in/lb`):** Air cargo `÷ 166`, DHL Express `÷ 139`.
 
