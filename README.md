@@ -1,6 +1,6 @@
 # Kravio
 
-A simple, minimalist chargeable weight calculator for students and small businesses. Compare shipping methods side by side in seconds — no external libraries, single-file HTML/CSS/JS.
+A simple, minimalist chargeable weight calculator for students and small businesses. Compare shipping methods side by side in seconds no external libraries, single-file HTML/CSS/JS.
 
 **Live:** [https://canareloral.github.io/kravio/](https://canareloral.github.io/kravio/)
 
