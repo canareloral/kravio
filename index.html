@@ -25,6 +25,8 @@
   .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row label { display: flex; flex-direction: column; justify-content: flex-end; }
   .box { margin-top: 12px; padding: 4px 12px 12px; border: 1px solid #cbd5e1; border-radius: 10px; }
+  .rate-box { margin-top: 12px; padding: 4px 12px 12px; border: 1px dashed #cbd5e1; border-radius: 10px; }
+  .rate-box label { margin-top: 8px; }
   .remove { margin-top: 8px; padding: 6px 10px; }
   #add { width: 100%; margin-top: 8px; padding: 10px; }
   .actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -41,7 +43,7 @@
   table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
   th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #94a3b855; }
   td:last-child, th:last-child { text-align: right; }
-  #copy { padding: 6px 12px; background: #1d4ed8; color: white; }
+  #copy { padding: 6px 12px; background: #1d4ed8; color: white; margin-top: 6px; }
   details { margin-top: 12px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
   summary { cursor: pointer; font-weight: 600; }
   details p { white-space: pre-line; line-height: 1.6; margin: 8px 0 0; }
@@ -65,7 +67,7 @@
   .dark h1, .dark footer a { color: #60a5fa; }
   .dark input, .dark select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
   .dark #result { background: #0f172a; }
-  .dark details, .dark .box { border-color: #475569; }
+  .dark details, .dark .box, .dark .rate-box { border-color: #475569; }
   .dark button { background: #334155; }
   .dark .actions #calc, .dark #copy { background: #1d4ed8; }
   .dark small, .dark .about, .dark #result:empty::before { color: #94a3b8; }
@@ -96,6 +98,22 @@
       </label>
       <div id="boxes"></div>
       <button id="add" type="button" data-t="add"></button>
+
+      <div class="rate-box">
+        <div class="row two">
+          <label><span id="rateLabel"></span>
+            <input id="rate" type="number" min="0" step="any" placeholder="e.g. 5.50">
+          </label>
+          <label><span data-t="currency"></span>
+            <select id="currency">
+              <option value="€">EUR (€)</option>
+              <option value="$">USD ($)</option>
+              <option value="£">GBP (£)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
       <div class="actions">
         <button id="calc" type="submit" data-t="calc"></button>
         <button id="clear" type="button" data-t="clear"></button>
@@ -140,6 +158,7 @@ const text = {
   en: { title: "Chargeable Weight Calculator", units: "Units", l: "Length", w: "Width", h: "Height",
         kg: "Weight of one box", qty: "Number of boxes", ex: "e.g.",
         add: "+ Add a different box", remove: "Remove this box", calc: "Calculate", clear: "Clear",
+        rateLabel: "Rate per", rateOpt: "(optional)", currency: "Currency", estCost: "Est. cost",
         method: "Method", charge: "Chargeable", air: "Air cargo", sea: "Sea LCL", boxes: "Boxes", box: "Box",
         act: "Total actual weight", cbm: "Total volume",
         byVol: "Air cargo: billed by volumetric weight (takes up a lot of space).",
@@ -149,13 +168,14 @@ const text = {
         copy: "Copy result", copied: "Copied!", failed: "Copy failed",
         historyTitle: "Last calculations", noHistory: "No calculations yet.", wipe: "Delete history",
         helpTitle: "How is it calculated?",
-        help: "Air cargo: L × W × H (cm) ÷ 6000. Compare the shipment total with the actual weight; pay the higher one.\n\nDHL Express: L × W × H (cm) ÷ 5000. Compared box by box.\n\nSea LCL: compare volume in m³ (CBM) with weight in tonnes. The higher number is the revenue ton (W/M).\n\nin/lb divisors: air 166, DHL Express 139.",
-        note: "Estimate only. Carriers may round up, use a minimum charge or a different divisor. These numbers are not prices.",
+        help: "Air cargo: L × W × H (cm) ÷ 6000. Compare the shipment total with the actual weight; pay the higher one.\n\nDHL Express: L × W × H (cm) ÷ 5000. Compared box by box.\n\nSea LCL: compare volume in m³ (CBM) with weight in tonnes. The higher number is the revenue ton (W/M).\n\nin/lb divisors: air 166, DHL Express 139.\n\nEstimated cost: multiplies the chargeable weight (or W/M for Sea LCL) by your optional unit rate.",
+        note: "Estimate only. Carriers may round up, use a minimum charge or a different divisor. These numbers are not official prices.",
         about: "Kravio is a free chargeable weight calculator for students and small businesses. It compares air cargo, DHL Express and sea LCL.",
         langLabel: "LT, switch to Lithuanian", toDark: "Switch to dark mode", toLight: "Switch to light mode" },
   lt: { title: "Apmokestinamojo svorio skaičiuoklė", units: "Matavimo vienetai", l: "Ilgis", w: "Plotis", h: "Aukštis",
         kg: "Vienos dėžės svoris", qty: "Dėžių skaičius", ex: "pvz.",
         add: "+ Pridėti kitokią dėžę", remove: "Pašalinti šią dėžę", calc: "Skaičiuoti", clear: "Išvalyti",
+        rateLabel: "Kaina už", rateOpt: "(nebūtina)", currency: "Valiuta", estCost: "Prelim. kaina",
         method: "Būdas", charge: "Apmokestinama", air: "Oro krovinys", sea: "Jūrų LCL", boxes: "Dėžės", box: "Dėžė",
         act: "Bendras faktinis svoris", cbm: "Bendras tūris",
         byVol: "Oro krovinys: apmokestinama pagal tūrinį svorį (užima daug vietos).",
@@ -165,8 +185,8 @@ const text = {
         copy: "Kopijuoti rezultatą", copied: "Nukopijuota!", failed: "Nepavyko nukopijuoti",
         historyTitle: "Paskutiniai skaičiavimai", noHistory: "Skaičiavimų dar nėra.", wipe: "Ištrinti istoriją",
         helpTitle: "Kaip tai apskaičiuojama?",
-        help: "Oro krovinys: I × P × A (cm) ÷ 6000. Visos siuntos tūrinis svoris lyginamas su faktiniu; mokama už didesnį.\n\nDHL Express: I × P × A (cm) ÷ 5000. Lyginama kiekviena dėžė atskirai.\n\nJūrų LCL: tūris m³ (CBM) lyginamas su svoriu tonomis. Didesnis skaičius yra apmokestinamas vienetas (W/M).\n\nDalikliai in/lb: oro 166, DHL Express 139.",
-        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti, taikyti minimalų mokestį ar kitą daliklį. Tai nėra kainos.",
+        help: "Oro krovinys: I × P × A (cm) ÷ 6000. Visos siuntos tūrinis svoris lyginamas su faktiniu; mokama už didesnį.\n\nDHL Express: I × P × A (cm) ÷ 5000. Lyginama kiekviena dėžė atskirai.\n\nJūrų LCL: tūris m³ (CBM) lyginamas su svoriu tonomis. Didesnis skaičius yra apmokestinamas vienetas (W/M).\n\nDalikliai in/lb: oro 166, DHL Express 139.\n\nPreliminari kaina: apmokestinamas svoris (arba W/M jūrų LCL) dauginamas iš jūsų įvesto tarifo.",
+        note: "Tik preliminarus įvertinimas. Vežėjai gali apvalinti, taikyti minimalų mokestį ar kitą daliklį. Tai nėra oficialios kainos.",
         about: "Kravio – nemokama apmokestinamojo svorio skaičiuoklė studentams ir smulkiajam verslui. Ji palygina oro krovinius, DHL Express ir jūrų LCL.",
         langLabel: "EN, perjungti į anglų kalbą", toDark: "Įjungti tamsų režimą", toLight: "Įjungti šviesų režimą" }
 };
@@ -175,11 +195,13 @@ const systems = {
   imperial: { size: "in", weight: "lb", air: 166, dhl: 139, cm: 2.54, toKg: 0.45359237, ex: { l: 16, w: 12, h: 8, kg: 11, qty: 1 } }
 };
 const FIELDS = ["l", "w", "h", "kg", "qty"];
-let lang = "en";
-let current = null; // last calculation shown
 const get = id => document.getElementById(id);
 const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
+const savedLang = load("lang");
+let lang = (savedLang === "en" || savedLang === "lt") ? savedLang : "en";
+let current = null;
 
 const isValid = b => b && FIELDS.every(f => Number.isFinite(b[f]) && b[f] > 0) && Number.isInteger(b.qty);
 
@@ -190,7 +212,7 @@ function compute(data) {
     const size = b.l * b.w * b.h;
     actual += b.kg * b.qty;
     airVol += size / s.air * b.qty;
-    dhl += Math.max(b.kg, size / s.dhl) * b.qty;   // express: box by box
+    dhl += Math.max(b.kg, size / s.dhl) * b.qty;
     m3 += size * s.cm ** 3 / 1e6 * b.qty;
   }
   const tonnes = actual * s.toKg / 1000;
@@ -220,6 +242,8 @@ function labelBoxes() {
     remove.textContent = t.remove;
     remove.hidden = rows.length === 1;
   });
+  get("rateLabel").textContent = `${t.rateLabel} ${s.weight} / W/M ${t.rateOpt}`;
+  get("rate").placeholder = `${t.ex} 5.50`;
 }
 
 function clearResult() {
@@ -227,15 +251,24 @@ function clearResult() {
   get("result").textContent = "";
 }
 
+function readRate() {
+  const raw = get("rate").value.trim();
+  if (!raw) return null;
+  const val = Number(raw);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
 function summaryOf(data) {
   const t = text[lang], r = compute(data), u = r.s.weight;
+  const rate = data.rate, cur = data.currency || "€";
+  const fmtCost = v => rate ? ` (${cur}${(v * rate).toFixed(2)})` : "";
   return [
     ...data.boxes.map((b, i) => `${t.box} ${i + 1}: ${b.l} × ${b.w} × ${b.h} ${r.s.size}, ${b.kg} ${u}, × ${b.qty}`),
     `${t.act}: ${r.actual.toFixed(2)} ${u}`,
     `${t.cbm}: ${r.m3.toFixed(3)} m³`,
-    `${t.air}: ${r.air.toFixed(2)} ${u}`,
-    `DHL Express: ${r.dhl.toFixed(2)} ${u}`,
-    `${t.sea}: ${r.sea.toFixed(3)} W/M`
+    `${t.air}: ${r.air.toFixed(2)} ${u}${fmtCost(r.air)}`,
+    `DHL Express: ${r.dhl.toFixed(2)} ${u}${fmtCost(r.dhl)}`,
+    `${t.sea}: ${r.sea.toFixed(3)} W/M${fmtCost(r.sea)}`
   ].join("\n");
 }
 
@@ -243,12 +276,16 @@ function showResult() {
   if (!current) return;
   const t = text[lang], r = compute(current), u = r.s.weight;
   const count = current.boxes.reduce((n, b) => n + b.qty, 0);
+  const rate = current.rate, cur = current.currency || "€";
+  const costHead = rate ? `<th>${t.estCost}</th>` : "";
+  const costCell = v => rate ? `<td>${cur}${(v * rate).toFixed(2)}</td>` : "";
+
   get("result").innerHTML =
     `${t.boxes}: ${count}<br>${t.act}: ${r.actual.toFixed(2)} ${u}<br>${t.cbm}: ${r.m3.toFixed(3)} m³` +
-    `<table><tr><th>${t.method}</th><th>${t.charge}</th></tr>` +
-    `<tr><td>${t.air} (÷${r.s.air})</td><td><strong>${r.air.toFixed(2)} ${u}</strong></td></tr>` +
-    `<tr><td>DHL Express (÷${r.s.dhl})</td><td><strong>${r.dhl.toFixed(2)} ${u}</strong></td></tr>` +
-    `<tr><td>${t.sea}</td><td><strong>${r.sea.toFixed(3)} W/M</strong></td></tr></table>` +
+    `<table><tr><th>${t.method}</th><th>${t.charge}</th>${costHead}</tr>` +
+    `<tr><td>${t.air} (÷${r.s.air})</td><td><strong>${r.air.toFixed(2)} ${u}</strong></td>${costCell(r.air)}</tr>` +
+    `<tr><td>DHL Express (÷${r.s.dhl})</td><td><strong>${r.dhl.toFixed(2)} ${u}</strong></td>${costCell(r.dhl)}</tr>` +
+    `<tr><td>${t.sea}</td><td><strong>${r.sea.toFixed(3)} W/M</strong></td>${costCell(r.sea)}</tr></table>` +
     `<em>${r.airVol > r.actual ? t.byVol : t.byAct}</em><br>` +
     `<button id="copy" type="button">${t.copy}</button>`;
   get("copy").onclick = async () => {
@@ -286,6 +323,8 @@ function showHistory() {
       get("units").value = data.units;
       get("boxes").textContent = "";
       data.boxes.forEach(addBox);
+      get("rate").value = data.rate || "";
+      get("currency").value = data.currency || "€";
       current = data;
       showResult();
     };
@@ -302,7 +341,9 @@ get("form").onsubmit = event => {
     get("result").textContent = `${text[lang].error} ${text[lang].box} ${bad + 1}`;
     return;
   }
-  current = { units: get("units").value, boxes };
+  const rate = readRate();
+  const currency = get("currency").value;
+  current = { units: get("units").value, boxes, rate, currency };
   showResult();
   const key = JSON.stringify(current);
   past = [current, ...past.filter(d => JSON.stringify(d) !== key)].slice(0, 5);
@@ -313,12 +354,14 @@ get("form").onsubmit = event => {
 
 function reset() {
   get("boxes").textContent = "";
+  get("rate").value = "";
   addBox();
   clearResult();
 }
 
-// an old result must not stay next to changed numbers
 get("boxes").oninput = clearResult;
+get("rate").oninput = clearResult;
+get("currency").onchange = clearResult;
 get("add").onclick = () => { addBox(); clearResult(); };
 get("clear").onclick = reset;
 get("units").onchange = reset;
@@ -347,6 +390,7 @@ function showText() {
 
 get("lang").onclick = () => {
   lang = lang === "en" ? "lt" : "en";
+  save("lang", lang);
   showText();
   showResult();
 };
